@@ -24,6 +24,30 @@
           "value": "最大特征向量是否可能不具有沿 $\\delta_n$ 的最大权重,是 Stepanov、Herrmann 与 Guhr 问题 III.5 的主题;本引理给出定量的必要条件并排除对角线 $\\sigma=c$。\n\n利用迹、Frobenius 范数与 $\\delta_n$ 处的 Rayleigh 商把谱中心化,再用配对估计与 Cauchy–Schwarz 控制权重。最大权重 $\\le1/2$ 即迫使上述两个不等式成立。这在所有维数下排除 $\\sigma=c$,并给出显式的维数下界。"
         }
       },
+      "review": {
+        "boundary_cases": "Weight exactly $1/2$ is included in (i). $n=2$ is excluded from the statement (handled separately in the proof).",
+        "correspondence": {
+          "conclusion": "(i) $\\sigma^2\\ge\\frac{n}{n-2}c^2$ and $c\\le\\frac{n-2}{2(n-1)}$. (ii) $\\mathcal G(C)$ is impossible if $\\sigma\\le c$ or $c\\ge1/2$, i.e. $\\mathcal G(C)$ implies $\\sigma>c$ and $c<1/2$.",
+          "correspondence": "The hypotheses n ≥ 3, a correlation matrix C and c(C) > 0 are those of the source. 'A top eigenvector in an orthonormal eigenbasis has weight at most 1/2' is encoded existentially as ∃ v lam with IsOrthEigenbasis and a maximal index i with weight ≤ 1/2, which is the right reading. The conclusions `n/(n-2)·c^2 ≤ σ^2` and `c ≤ (n-2)/(2(n-1))` are exactly eq:necessary; the real divisions are safe for n ≥ 3. The 'Consequently' clause is stated as `WGap C → c < σ ∧ c < 1/2` under the same hypotheses, which is logically equivalent to 'G(C) impossible if σ ≤ c or c ≥ 1/2'.",
+          "definitions": "Correlation matrix, $c(C)$, $\\sigma(C)$, orthonormal eigenbasis, weights $w_j=\\langle v_j,\\delta_n\\rangle^2$ and $\\mathcal G(C)$ exactly as in note.tex §1 (see c1).",
+          "hypotheses": "$n\\ge3$, $C$ correlation matrix, $c(C)>0$; for (i) a top eigenvector with weight $\\le1/2$ in some orthonormal eigenbasis; for (ii) $\\mathcal G(C)$.",
+          "reviewer": "site-review-Nzv9rQ9osW74wauIRx-e0jVpe5pjrI1V911i5I8A5TY",
+          "scope": "Original curated target direct-ddcfc6412cfa80ca16b408bb / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+          "source_statement": "Setup: a correlation matrix is a real symmetric positive semidefinite $n\\times n$ matrix $C$ with unit diagonal; $c(C)=\\frac{2}{n(n-1)}\\sum_{i>j}C_{ij}$ and $\\sigma(C)=\\sqrt{\\frac{2}{n(n-1)}\\sum_{i>j}C_{ij}^2-c(C)^2}$. For an orthonormal eigenbasis $Cv_j=\\lambda_jv_j$ the weight of $v_j$ is $w_j=\\langle v_j,\\delta_n\\rangle^2$, $\\delta_n=(1,\\dots,1)/\\sqrt n$. $\\mathcal G(C)$ means: for every orthonormal eigenbasis and every index $i$ of a maximal eigenvalue, some $j\\ne i$ has $w_j>w_i$. Statement: let $n\\ge3$ and $C$ a correlation matrix with $c=c(C)>0$, $\\sigma=\\sigma(C)$. (i) If in some orthonormal eigenbasis a top eigenvector (one for a maximal eigenvalue) has weight at most $1/2$, then $\\sigma^2\\ge\\frac{n}{n-2}c^2$ and $c\\le\\frac{n-2}{2(n-1)}$. (ii) Consequently $\\mathcal G(C)$ implies $\\sigma>c$ and $c<1/2$; i.e. $\\mathcal G(C)$ is impossible if $\\sigma\\le c$ or $c\\ge1/2$."
+        },
+        "dependencies": "Spectral moment identities (trace, Frobenius norm, Rayleigh quotient at $\\delta_n$; SHG Lemma II.5) and Cauchy–Schwarz.",
+        "domains": "$n\\in\\mathbb N$, $n\\ge3$; $C$ a real $n\\times n$ correlation matrix.",
+        "evidence": {
+          "audit_sha256": "3b487696a8058091f0c9800255759a3c649fda08a08f0b5f1451af2cabfdd48d",
+          "owner_pull_request": 1,
+          "proposal_sha256": "17490ae0a901d812008c917f65fe0d791bbf1ec3ab47968068b18561acd52817"
+        },
+        "nonvacuity": "The rational example of §5 ($n=16$, $c=23/60$) has top weight $3/7\\le1/2$.",
+        "preparer": "site-publication-12a869f37b4e87ba7abd30c4901857d58665597a",
+        "reviewer": "site-review-Nzv9rQ9osW74wauIRx-e0jVpe5pjrI1V911i5I8A5TY",
+        "source_sha256": "dea26dc8bda07c63d8afe8ca11ea1c7cdcacc0254fe030a5995be62355f7d3ee",
+        "target_digest": "fd794094187b0f4eafa93749ad2f60c528aeb0a999a86798e47a24b2f8609c44"
+      },
       "source": {
         "authors": [
           "Haobo Ma",
@@ -35,7 +59,7 @@
         "revision": "12a869f37b4e87ba7abd30c4901857d58665597a",
         "sha256": "dea26dc8bda07c63d8afe8ca11ea1c7cdcacc0254fe030a5995be62355f7d3ee"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "fd794094187b0f4eafa93749ad2f60c528aeb0a999a86798e47a24b2f8609c44"
     }
   }

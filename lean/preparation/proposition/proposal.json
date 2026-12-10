@@ -1,0 +1,76 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Setup: a correlation matrix is a real symmetric positive semidefinite $n\\times n$ matrix $C$ with unit diagonal; $c(C)=\\frac{2}{n(n-1)}\\sum_{i>j}C_{ij}$ and $\\sigma(C)=\\sqrt{\\frac{2}{n(n-1)}\\sum_{i>j}C_{ij}^2-c(C)^2}$. For an orthonormal eigenbasis $Cv_j=\\lambda_jv_j$ the weight of $v_j$ is $w_j=\\langle v_j,\\delta_n\\rangle^2$, $\\delta_n=(1,\\dots,1)/\\sqrt n$. $\\mathcal G(C)$ means: for every orthonormal eigenbasis and every index $i$ of a maximal eigenvalue, some $j\\ne i$ has $w_j>w_i$. Statement: let $n\\ge3$ and $C$ a correlation matrix with $c=c(C)>0$, $\\sigma=\\sigma(C)$. (i) If in some orthonormal eigenbasis a top eigenvector (one for a maximal eigenvalue) has weight at most $1/2$, then $\\sigma^2\\ge\\frac{n}{n-2}c^2$ and $c\\le\\frac{n-2}{2(n-1)}$. (ii) Consequently $\\mathcal G(C)$ implies $\\sigma>c$ and $c<1/2$; i.e. $\\mathcal G(C)$ is impossible if $\\sigma\\le c$ or $c\\ge1/2$.",
+      "id": "curated-target",
+      "lean_fragment": "import Mathlib\n\n-- note.tex §1: \"A correlation matrix is a real symmetric positive semidefinite matrix\n-- $C$ with $C_{ii}=1$.\"\ndef IsCorrMat {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) : Prop :=\n  C.PosSemidef ∧ ∀ i, C i i = 1\n\n-- note.tex eq:moments: c(C) = 2/(n(n-1)) * sum_{i>j} C_ij\nnoncomputable def meanCorr {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) : ℝ :=\n  2 / ((n : ℝ) * ((n : ℝ) - 1)) * ∑ i : Fin n, ∑ j : Fin n, if j < i then C i j else 0\n\n-- note.tex eq:moments: sigma(C) >= 0 with\n-- sigma(C)^2 = 2/(n(n-1)) * sum_{i>j} C_ij^2 - c(C)^2\nnoncomputable def stdCorr {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) : ℝ :=\n  Real.sqrt (2 / ((n : ℝ) * ((n : ℝ) - 1)) *\n    (∑ i : Fin n, ∑ j : Fin n, if j < i then C i j ^ 2 else 0) - meanCorr C ^ 2)\n\n-- note.tex §1: orthonormal eigenbasis C v_j = λ_j v_j; the columns of `v` are the v_j.\ndef IsOrthEigenbasis {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ)\n    (v : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) : Prop :=\n  v.transpose * v = 1 ∧ C * v = v * Matrix.diagonal lam\n\n-- note.tex §1: w_j = <v_j, δ_n>^2 with δ_n = (1,...,1)/sqrt n\nnoncomputable def weight {n : ℕ} (v : Matrix (Fin n) (Fin n) ℝ) (j : Fin n) : ℝ :=\n  (∑ k : Fin n, v k j) ^ 2 / (n : ℝ)\n\n-- note.tex §1: G(C): for every orthonormal eigenbasis and every index of a maximal\n-- eigenvalue, another index has a strictly larger weight.\ndef WGap {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) : Prop :=\n  ∀ (v : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ), IsOrthEigenbasis C v lam →\n    ∀ i : Fin n, (∀ j, lam j ≤ lam i) → ∃ j : Fin n, j ≠ i ∧ weight v i < weight v j\n\n-- Proposition 2 (prop:obstruction)\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ), 3 ≤ n → ∀ C : Matrix (Fin n) (Fin n) ℝ, IsCorrMat C → 0 < meanCorr C →\n    ((∃ (v : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ), IsOrthEigenbasis C v lam ∧\n        ∃ i : Fin n, (∀ j, lam j ≤ lam i) ∧ weight v i ≤ 1 / 2) →\n      ((n : ℝ) / ((n : ℝ) - 2) * meanCorr C ^ 2 ≤ stdCorr C ^ 2 ∧\n       meanCorr C ≤ ((n : ℝ) - 2) / (2 * ((n : ℝ) - 1)))) ∧\n    (WGap C → meanCorr C < stdCorr C ∧ meanCorr C < 1 / 2)\n",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "written-result",
+  "producer_operation": "site-publication-12a869f37b4e87ba7abd30c4901857d58665597a",
+  "reading": {
+    "en": {
+      "contribution": "Using the trace, the Frobenius norm and the Rayleigh quotient at $\\delta_n$, the spectrum is centered and a pair estimate with Cauchy–Schwarz bounds the weights. A top weight $\\le1/2$ then forces the two stated inequalities. This excludes $\\sigma=c$ in every dimension and yields explicit dimension lower bounds.",
+      "credit": "Proved by Haobo Ma and Wenlin Zhang, using the characteristic identities of Stepanov–Herrmann–Guhr Lemma II.5.",
+      "motivation": "Whether a top eigenvector can fail to carry the largest weight along $\\delta_n$ is the subject of Question III.5 of Stepanov, Herrmann and Guhr; this lemma gives the quantitative necessary conditions and excludes the diagonal $\\sigma=c$.",
+      "statement": "Setup: a correlation matrix is a real symmetric positive semidefinite $n\\times n$ matrix $C$ with unit diagonal; $c(C)=\\frac{2}{n(n-1)}\\sum_{i>j}C_{ij}$ and $\\sigma(C)=\\sqrt{\\frac{2}{n(n-1)}\\sum_{i>j}C_{ij}^2-c(C)^2}$. For an orthonormal eigenbasis $Cv_j=\\lambda_jv_j$ the weight of $v_j$ is $w_j=\\langle v_j,\\delta_n\\rangle^2$, $\\delta_n=(1,\\dots,1)/\\sqrt n$. $\\mathcal G(C)$ means: for every orthonormal eigenbasis and every index $i$ of a maximal eigenvalue, some $j\\ne i$ has $w_j>w_i$. Statement: let $n\\ge3$ and $C$ a correlation matrix with $c=c(C)>0$, $\\sigma=\\sigma(C)$. (i) If in some orthonormal eigenbasis a top eigenvector (one for a maximal eigenvalue) has weight at most $1/2$, then $\\sigma^2\\ge\\frac{n}{n-2}c^2$ and $c\\le\\frac{n-2}{2(n-1)}$. (ii) Consequently $\\mathcal G(C)$ implies $\\sigma>c$ and $c<1/2$; i.e. $\\mathcal G(C)$ is impossible if $\\sigma\\le c$ or $c\\ge1/2$.",
+      "title": "Two-moment obstruction: a top eigenvector of weight ≤ 1/2 forces σ² ≥ nc²/(n−2) and c ≤ (n−2)/(2(n−1))"
+    },
+    "zh": {
+      "contribution": "利用迹、Frobenius 范数与 $\\delta_n$ 处的 Rayleigh 商把谱中心化,再用配对估计与 Cauchy–Schwarz 控制权重。最大权重 $\\le1/2$ 即迫使上述两个不等式成立。这在所有维数下排除 $\\sigma=c$,并给出显式的维数下界。",
+      "credit": "由 Haobo Ma 与 Wenlin Zhang 证明,使用 Stepanov–Herrmann–Guhr 引理 II.5 的特征量恒等式。",
+      "motivation": "最大特征向量是否可能不具有沿 $\\delta_n$ 的最大权重,是 Stepanov、Herrmann 与 Guhr 问题 III.5 的主题;本引理给出定量的必要条件并排除对角线 $\\sigma=c$。",
+      "statement": "设定:相关矩阵是单位对角线的实对称半正定 $n\\times n$ 矩阵 $C$;$c(C)=\\frac{2}{n(n-1)}\\sum_{i>j}C_{ij}$,$\\sigma(C)=\\sqrt{\\frac{2}{n(n-1)}\\sum_{i>j}C_{ij}^2-c(C)^2}$。对标准正交特征基 $Cv_j=\\lambda_jv_j$,$v_j$ 的权重为 $w_j=\\langle v_j,\\delta_n\\rangle^2$,$\\delta_n=(1,\\dots,1)/\\sqrt n$。$\\mathcal G(C)$ 指:对每个标准正交特征基及最大特征值的每个指标 $i$,存在 $j\\ne i$ 使 $w_j>w_i$。命题:设 $n\\ge3$,$C$ 为相关矩阵,$c=c(C)>0$,$\\sigma=\\sigma(C)$。(i) 若在某个标准正交特征基中,某个最大特征向量(对应最大特征值)的权重至多为 $1/2$,则 $\\sigma^2\\ge\\frac{n}{n-2}c^2$ 且 $c\\le\\frac{n-2}{2(n-1)}$。(ii) 因此 $\\mathcal G(C)$ 蕴含 $\\sigma>c$ 且 $c<1/2$;即若 $\\sigma\\le c$ 或 $c\\ge1/2$,则 $\\mathcal G(C)$ 不可能成立。",
+      "title": "两矩障碍:最大特征向量权重 ≤ 1/2 迫使 σ² ≥ nc²/(n−2) 且 c ≤ (n−2)/(2(n−1))"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-180413-7672-Two-moment-obstruction-a-top-eigenvector-of-weight-1-2-forces-n",
+  "review_scope": {
+    "boundary_cases": "Weight exactly $1/2$ is included in (i). $n=2$ is excluded from the statement (handled separately in the proof).",
+    "correspondence": {
+      "conclusion": "(i) $\\sigma^2\\ge\\frac{n}{n-2}c^2$ and $c\\le\\frac{n-2}{2(n-1)}$. (ii) $\\mathcal G(C)$ is impossible if $\\sigma\\le c$ or $c\\ge1/2$, i.e. $\\mathcal G(C)$ implies $\\sigma>c$ and $c<1/2$.",
+      "correspondence": "The hypotheses n ≥ 3, a correlation matrix C and c(C) > 0 are those of the source. 'A top eigenvector in an orthonormal eigenbasis has weight at most 1/2' is encoded existentially as ∃ v lam with IsOrthEigenbasis and a maximal index i with weight ≤ 1/2, which is the right reading. The conclusions `n/(n-2)·c^2 ≤ σ^2` and `c ≤ (n-2)/(2(n-1))` are exactly eq:necessary; the real divisions are safe for n ≥ 3. The 'Consequently' clause is stated as `WGap C → c < σ ∧ c < 1/2` under the same hypotheses, which is logically equivalent to 'G(C) impossible if σ ≤ c or c ≥ 1/2'.",
+      "definitions": "Correlation matrix, $c(C)$, $\\sigma(C)$, orthonormal eigenbasis, weights $w_j=\\langle v_j,\\delta_n\\rangle^2$ and $\\mathcal G(C)$ exactly as in note.tex §1 (see c1).",
+      "hypotheses": "$n\\ge3$, $C$ correlation matrix, $c(C)>0$; for (i) a top eigenvector with weight $\\le1/2$ in some orthonormal eigenbasis; for (ii) $\\mathcal G(C)$.",
+      "reviewer": "site-review-Nzv9rQ9osW74wauIRx-e0jVpe5pjrI1V911i5I8A5TY",
+      "scope": "Original curated target direct-ddcfc6412cfa80ca16b408bb / written-result only. Source classification and authors retained. No formal proof or new authorship is asserted.",
+      "source_statement": "Setup: a correlation matrix is a real symmetric positive semidefinite $n\\times n$ matrix $C$ with unit diagonal; $c(C)=\\frac{2}{n(n-1)}\\sum_{i>j}C_{ij}$ and $\\sigma(C)=\\sqrt{\\frac{2}{n(n-1)}\\sum_{i>j}C_{ij}^2-c(C)^2}$. For an orthonormal eigenbasis $Cv_j=\\lambda_jv_j$ the weight of $v_j$ is $w_j=\\langle v_j,\\delta_n\\rangle^2$, $\\delta_n=(1,\\dots,1)/\\sqrt n$. $\\mathcal G(C)$ means: for every orthonormal eigenbasis and every index $i$ of a maximal eigenvalue, some $j\\ne i$ has $w_j>w_i$. Statement: let $n\\ge3$ and $C$ a correlation matrix with $c=c(C)>0$, $\\sigma=\\sigma(C)$. (i) If in some orthonormal eigenbasis a top eigenvector (one for a maximal eigenvalue) has weight at most $1/2$, then $\\sigma^2\\ge\\frac{n}{n-2}c^2$ and $c\\le\\frac{n-2}{2(n-1)}$. (ii) Consequently $\\mathcal G(C)$ implies $\\sigma>c$ and $c<1/2$; i.e. $\\mathcal G(C)$ is impossible if $\\sigma\\le c$ or $c\\ge1/2$."
+    },
+    "dependencies": "Spectral moment identities (trace, Frobenius norm, Rayleigh quotient at $\\delta_n$; SHG Lemma II.5) and Cauchy–Schwarz.",
+    "domains": "$n\\in\\mathbb N$, $n\\ge3$; $C$ a real $n\\times n$ correlation matrix.",
+    "nonvacuity": "The rational example of §5 ($n=16$, $c=23/60$) has top weight $3/7\\le1/2$.",
+    "preparer": "site-publication-12a869f37b4e87ba7abd30c4901857d58665597a",
+    "reviewer": "site-review-Nzv9rQ9osW74wauIRx-e0jVpe5pjrI1V911i5I8A5TY",
+    "source_sha256": "dea26dc8bda07c63d8afe8ca11ea1c7cdcacc0254fe030a5995be62355f7d3ee",
+    "target_digest": "fd794094187b0f4eafa93749ad2f60c528aeb0a999a86798e47a24b2f8609c44"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Haobo Ma",
+      "Wenlin Zhang"
+    ],
+    "locator": "quote_1: bytes 3710..4031 sha256 633a33e07e4dea6400922042beb334376bb3b3a13f9d8421e49694ba01016e36",
+    "path": "README.md",
+    "prior_credit": "{\"authors\": [{\"affiliation\": \"ChronoAI Pte Ltd, Singapore\", \"name\": \"Haobo Ma\"}, {\"affiliation\": \"National University of Singapore; ChronoAI Pte Ltd, Singapore\", \"name\": \"Wenlin Zhang\"}], \"concept_doi\": \"10.5281/zenodo.23927427\", \"current_version\": 2, \"doi\": \"10.5281/zenodo.23927428\", \"license\": \"CC-BY-4.0\", \"source\": {\"bytes\": 14624, \"sha256\": \"85119aab85cb1109001de5f66ba19df8306867142b3a3e6bbecb1c7baa1b2385\", \"url\": \"/api/v1/collected-papers/stepanov-herrmann-guhr-2021-correlation-top-eigenvector-weight/files/source?version=2\"}, \"work\": \"stepanov-herrmann-guhr-2021-correlation-top-eigenvector-weight\"}",
+    "revision": "12a869f37b4e87ba7abd30c4901857d58665597a",
+    "sha256": "dea26dc8bda07c63d8afe8ca11ea1c7cdcacc0254fe030a5995be62355f7d3ee"
+  },
+  "source_digest": "dea26dc8bda07c63d8afe8ca11ea1c7cdcacc0254fe030a5995be62355f7d3ee",
+  "sources": {
+    "README.md": {
+      "sha256": "dea26dc8bda07c63d8afe8ca11ea1c7cdcacc0254fe030a5995be62355f7d3ee"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n-- note.tex §1: \"A correlation matrix is a real symmetric positive semidefinite matrix\n-- $C$ with $C_{ii}=1$.\"\ndef IsCorrMat {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) : Prop :=\n  C.PosSemidef ∧ ∀ i, C i i = 1\n\n-- note.tex eq:moments: c(C) = 2/(n(n-1)) * sum_{i>j} C_ij\nnoncomputable def meanCorr {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) : ℝ :=\n  2 / ((n : ℝ) * ((n : ℝ) - 1)) * ∑ i : Fin n, ∑ j : Fin n, if j < i then C i j else 0\n\n-- note.tex eq:moments: sigma(C) >= 0 with\n-- sigma(C)^2 = 2/(n(n-1)) * sum_{i>j} C_ij^2 - c(C)^2\nnoncomputable def stdCorr {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) : ℝ :=\n  Real.sqrt (2 / ((n : ℝ) * ((n : ℝ) - 1)) *\n    (∑ i : Fin n, ∑ j : Fin n, if j < i then C i j ^ 2 else 0) - meanCorr C ^ 2)\n\n-- note.tex §1: orthonormal eigenbasis C v_j = λ_j v_j; the columns of `v` are the v_j.\ndef IsOrthEigenbasis {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ)\n    (v : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ) : Prop :=\n  v.transpose * v = 1 ∧ C * v = v * Matrix.diagonal lam\n\n-- note.tex §1: w_j = <v_j, δ_n>^2 with δ_n = (1,...,1)/sqrt n\nnoncomputable def weight {n : ℕ} (v : Matrix (Fin n) (Fin n) ℝ) (j : Fin n) : ℝ :=\n  (∑ k : Fin n, v k j) ^ 2 / (n : ℝ)\n\n-- note.tex §1: G(C): for every orthonormal eigenbasis and every index of a maximal\n-- eigenvalue, another index has a strictly larger weight.\ndef WGap {n : ℕ} (C : Matrix (Fin n) (Fin n) ℝ) : Prop :=\n  ∀ (v : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ), IsOrthEigenbasis C v lam →\n    ∀ i : Fin n, (∀ j, lam j ≤ lam i) → ∃ j : Fin n, j ≠ i ∧ weight v i < weight v j\n\n-- Proposition 2 (prop:obstruction)\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ), 3 ≤ n → ∀ C : Matrix (Fin n) (Fin n) ℝ, IsCorrMat C → 0 < meanCorr C →\n    ((∃ (v : Matrix (Fin n) (Fin n) ℝ) (lam : Fin n → ℝ), IsOrthEigenbasis C v lam ∧\n        ∃ i : Fin n, (∀ j, lam j ≤ lam i) ∧ weight v i ≤ 1 / 2) →\n      ((n : ℝ) / ((n : ℝ) - 2) * meanCorr C ^ 2 ≤ stdCorr C ^ 2 ∧\n       meanCorr C ≤ ((n : ℝ) - 2) / (2 * ((n : ℝ) - 1)))) ∧\n    (WGap C → meanCorr C < stdCorr C ∧ meanCorr C < 1 / 2)\n",
+    "state": "preparing",
+    "target_digest": "fd794094187b0f4eafa93749ad2f60c528aeb0a999a86798e47a24b2f8609c44"
+  },
+  "target_id": "proposition"
+}
