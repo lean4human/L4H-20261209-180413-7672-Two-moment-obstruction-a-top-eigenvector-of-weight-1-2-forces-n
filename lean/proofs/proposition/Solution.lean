@@ -310,5 +310,3 @@ theorem wishpool_solution : wishpool_target_prop := by
       exact hslt.not_ge (pow_le_pow_left₀ hnonneg hge _)
     · refine hm.trans_lt ((div_lt_iff₀ (mul_pos (by norm_num) hn1)).2 ?_)
       linarith
-
-#print axioms wishpool_solution
